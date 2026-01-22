@@ -1,0 +1,141 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <title>PDF Tracker Offline</title>
+    <link rel="stylesheet" href="/css/bootstrap.min.css">
+    <style>
+        /* Batasi lebar kolom judul */
+        .truncate-text {
+            max-width: 250px; /* Anda bisa sesuaikan ukuran ini */
+            white-space: nowrap;
+            overflow: hidden;
+            text-overflow: ellipsis;
+            cursor: help;
+        }
+
+        /* Opsional: sedikit memperlebar saat hover agar lebih interaktif */
+        .truncate-text:hover {
+            overflow: visible;
+            white-space: normal;
+            word-break: break-all;
+            background: #f8f9fa;
+            position: absolute;
+            z-index: 10;
+            border: 1px solid #ddd;
+            padding: 5px;
+            border-radius: 4px;
+            box-shadow: 0 2px 5px rgba(0,0,0,0.2);
+        }
+
+        /* Agar kolom judul punya ruang yang stabil */
+        .col-judul {
+            width: 260px;
+            position: relative;
+        }
+    </style>
+</head>
+<body class="bg-light">
+
+<div class="container mt-5">
+    <h2 class="mb-4">📚 Librarian-Sync</h2>
+
+    <div class="card mb-4 shadow-sm">
+        <div class="card-body">
+            <h5>Upload PDF Baru</h5>
+            <form action="/upload" method="POST" enctype="multipart/form-data" class="row g-3">
+                <div class="col-md-4">
+                    <label class="form-label small">File PDF</label>
+                    <input type="file" name="pdfFile" class="form-control mb-2" accept="application/pdf" required>
+                    <button type="submit" class="btn btn-primary">Unggah</button>
+                </div>
+                <div class="col-md-3">
+                    <label class="form-label small">Kategori</label>
+                    <select name="id_kategori" class="form-control" required>
+                        <option value="">-- Pilih Kategori --</option>
+                        <% categories.forEach(cat => { %>
+                            <option value="<%= cat.id_kategori %>"><%= cat.nama_kategori %></option>
+                        <% }) %>
+                    </select>
+                    <button type="button" class="btn btn-outline-dark" data-bs-toggle="modal" data-bs-target="#modalKategori">
+                        + Tambah Kategori
+                    </button>
+                </div>
+                <div class="col-auto">
+
+
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <form action="/search" method="GET" class="mb-4">
+        <div class="input-group">
+            <input type="text" name="q" class="form-control" placeholder="Cari judul buku atau penulis...">
+            <button class="btn btn-outline-secondary" type="submit">Cari</button>
+        </div>
+    </form>
+
+    <div class="table-responsive">
+        <table class="table table-hover bg-white shadow-sm">
+            <thead class="table-dark">
+            <tr>
+                <th class="col-judul">Judul</th>
+                <th>Penulis</th>
+                <th>Kategori</th> <th>Hal</th>
+                <th>Ukuran (KB)</th>
+                <th>Aksi</th>
+            </tr>
+            </thead>
+            <tbody>
+            <% books.forEach(book => { %>
+                <tr>
+                    <td class="col-judul">
+                        <div class="truncate-text" title="<%= book.judul %>">
+                            <%= book.judul %>
+                        </div>
+                    </td>
+                    <td><%= book.penulis %></td>
+                    <td>
+                <span class="badge bg-info text-dark">
+                    <%= book.nama_kategori %>
+                </span>
+                    </td>
+                    <td><%= book.total_pages %></td>
+                    <td><%= (book.file_size / 1024).toFixed(2) %></td>
+                    <td>
+                        <a href="/baca/<%= book.id_buku %>" class="btn btn-sm btn-success">Mulai Baca</a>
+                    </td>
+                </tr>
+            <% }) %>
+            </tbody>
+        </table>
+    </div>
+</div>
+
+<div class="modal fade" id="modalKategori" tabindex="-1" aria-labelledby="modalKategoriLabel" aria-hidden="true">
+    <div class="modal-dialog">
+        <div class="modal-content">
+            <form action="/kategori" method="POST">
+                <div class="modal-header">
+                    <h5 class="modal-title">Tambah Kategori Baru</h5>
+                    <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+                </div>
+                <div class="modal-body">
+                    <label class="form-label">Nama Kategori</label>
+                    <input type="text" name="nama_kategori" class="form-control" placeholder="Contoh: Jurnal, Skripsi, Buku" required>
+                </div>
+                <div class="modal-footer">
+                    <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Batal</button>
+                    <button type="submit" class="btn btn-primary">Simpan Kategori</button>
+                </div>
+            </form>
+        </div>
+    </div>
+</div>
+
+
+<script src="/js/bootstrap.bundle.min.js"></script>
+
+</body>
+</html>
